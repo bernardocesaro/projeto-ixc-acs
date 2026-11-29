@@ -481,3 +481,146 @@ td.text-muted-ixc   { color: var(--ixc-muted); }
     font-weight: 600;
     text-decoration: none;
 }
+
+/* ---------- Relatórios ---------- */
+.summary-box {
+    background: var(--ixc-s2);
+    border: 1px solid var(--ixc-border);
+    border-radius: 12px;
+    padding: 14px;
+    height: 100%;
+}
+
+.summary-box p {
+    color: var(--ixc-muted);
+    font-size: 11px;
+    margin: 0 0 4px;
+}
+
+.summary-box strong {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.report-row {
+    border-bottom: 1px solid var(--ixc-border);
+}
+
+.report-row:last-child {
+    border-bottom: none;
+}
+
+.report-preview .value-ok   { color: var(--ixc-ok);   font-weight: 700; }
+.report-preview .value-warn { color: var(--ixc-warn); font-weight: 700; }
+.report-preview .value-err  { color: var(--ixc-err);  font-weight: 700; }
+
+/* ---------- Impressão (botão PDF) ----------
+   Na impressão só aparece a prévia do relatório, com fundo branco e texto escuro */
+@media print {
+    .sidebar,
+    .topbar,
+    .no-print {
+        display: none !important;
+    }
+
+    body,
+    .panel,
+    .summary-box {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        border-color: #DDDDDD !important;
+    }
+
+    .app-content {
+        padding: 0;
+    }
+
+    .col-lg-8 {
+        width: 100% !important;
+    }
+
+    .text-muted-ixc,
+    .summary-box p,
+    .filter-label {
+        color: #555555 !important;
+    }
+
+    .table-ixc {
+        --bs-table-color: #000000;
+        --bs-table-border-color: #DDDDDD;
+        white-space: normal;
+    }
+
+    .table-ixc th {
+        background: #F2F2F2 !important;
+        color: #000000 !important;
+    }
+
+    .brand-ixc {
+        border: 1px solid #000000;
+    }
+}
+
+/* ---------- Teste Remoto ---------- */
+.client-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--ixc-border);
+    background: var(--ixc-s2);
+    color: var(--ixc-text);
+}
+
+.client-item:hover {
+    border-color: rgba(233, 30, 140, 0.4);
+}
+
+.client-item.selected {
+    border-color: var(--ixc-pink);
+    background: rgba(233, 30, 140, 0.08);
+}
+
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+
+.notice-pink {
+    background: rgba(233, 30, 140, 0.12);
+    border-color: rgba(233, 30, 140, 0.2);
+    font-size: 12px;
+    align-items: flex-start;
+}
+
+.notice-pink i {
+    color: var(--ixc-pink);
+}
+
+.text-pink {
+    color: var(--ixc-pink);
+}
+
+.result-box {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.result-ok  { color: var(--ixc-ok);  background: rgba(0, 214, 143, 0.12); border: 1px solid rgba(0, 214, 143, 0.2); }
+.result-err { color: var(--ixc-err); background: rgba(255, 77, 77, 0.12); border: 1px solid rgba(255, 77, 77, 0.2); }
+
+/* ---------- Logs de Auditoria ---------- */
+.badge-pink {
+    color: var(--ixc-pink);
+    background: rgba(233, 30, 140, 0.12);
+}
+
+.badge-pink::before {
+    display: none;
+}

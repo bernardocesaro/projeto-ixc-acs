@@ -10,7 +10,10 @@ frontend-web/
 ├── index.html          → tela de login
 ├── pages/
 │   ├── dashboard.html  → Dashboard (indicadores e gráficos com Chart.js)
-│   └── testes.html     → Grid de Testes (GET /testes com filtros)
+│   ├── testes.html     → Grid de Testes (GET /testes com filtros)
+│   ├── relatorios.html → Relatórios (resumo, PDF pela impressão e CSV)
+│   ├── remoto.html     → Teste Remoto (pede o teste e acompanha a autorização)
+│   └── logs.html       → Logs de Auditoria (somente leitura)
 ├── css/
 │   └── style.css       → cores e estilos do protótipo do Figma
 └── js/
@@ -20,8 +23,16 @@ frontend-web/
     ├── layout.js       → menu lateral e cabeçalho, iguais em todas as páginas internas
     ├── login.js        → lógica da tela de login
     ├── dashboard.js    → lógica do dashboard
-    └── testes.js       → lógica da Grid de Testes (filtros e ordenação)
+    ├── testes.js       → lógica da Grid de Testes (filtros e ordenação)
+    ├── relatorios.js   → lógica dos Relatórios (resumo e exportação)
+    ├── remoto.js       → lógica do Teste Remoto
+    └── logs.js         → lógica dos Logs de Auditoria
 ```
+
+## Rotas do backend
+
+As telas Teste Remoto e Logs usam rotas que o backend ainda precisa criar.
+O formato combinado está em `ROTAS-BACKEND.md`.
 
 ## Como rodar
 

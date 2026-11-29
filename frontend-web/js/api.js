@@ -68,7 +68,14 @@ export async function apiRequest(path, options = {}) {
         headers
     });
 
-    const data = await response.json();
+    // Algumas respostas de erro (ex.: rota que não existe) não vêm em JSON
+    let data = null;
+
+    try {
+        data = await response.json();
+    } catch {
+        data = null;
+    }
 
     // Token inválido ou expirado: o backend responde 401, então pedimos login de novo
     if (response.status === 401 && user) {
@@ -76,9 +83,14 @@ export async function apiRequest(path, options = {}) {
         return;
     }
 
-    // O backend sempre manda os erros como { message: "..." }
+    // O backend sempre manda os erros como { message: "..." }.
+    // error.status guarda o código (ex.: 404 = rota ainda não criada no backend)
     if (!response.ok) {
-        throw new Error(data.message || "Erro ao falar com o servidor");
+        const error = new Error(data?.message || (response.status === 404
+            ? "Esta função ainda não existe no backend"
+            : "Erro ao falar com o servidor"));
+        error.status = response.status;
+        throw error;
     }
 
     return data;

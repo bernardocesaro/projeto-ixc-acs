@@ -8,9 +8,9 @@ import { getOperator, logout } from "./api.js";
 const MENU_ITEMS = [
     { key: "dashboard", label: "Dashboard",         icon: "bi-grid-1x2",       href: "dashboard.html", ready: true  },
     { key: "testes",    label: "Grid de Testes",    icon: "bi-table",          href: "testes.html",    ready: true  },
-    { key: "remoto",    label: "Teste Remoto",      icon: "bi-broadcast",      href: "#",              ready: false },
-    { key: "relatorios",label: "Relatórios",        icon: "bi-file-earmark-text", href: "#",           ready: false },
-    { key: "logs",      label: "Logs de Auditoria", icon: "bi-journal-text",   href: "#",              ready: false }
+    { key: "remoto",    label: "Teste Remoto",      icon: "bi-broadcast",      href: "remoto.html",    ready: true  },
+    { key: "relatorios",label: "Relatórios",        icon: "bi-file-earmark-text", href: "relatorios.html", ready: true },
+    { key: "logs",      label: "Logs de Auditoria", icon: "bi-journal-text",   href: "logs.html",      ready: true  }
 ];
 
 // Pega as iniciais do nome para o avatar (ex.: "Administrador Teste" → "AT")
