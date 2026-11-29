@@ -51,6 +51,7 @@ npx serve frontend-web -l 5500
 2. Com o token do Firebase, chama `POST /auth/operator` no backend, que confere se o usuário é operador, registra o login no log e devolve os dados do operador.
 3. Toda chamada à API manda `Authorization: Bearer <token do Firebase>` (`apiRequest` em `js/api.js`).
 
-Antes de rodar, preencha o `firebaseConfig` em `js/firebase.js` com os dados do app Web do projeto no Firebase.
+O `firebaseConfig` do projeto `projetoaplicadoixcacs2026` já está em `js/firebase.js` (esses dados são públicos, não são segredo).
+O backend precisa do próprio `.env` (com as chaves do Supabase e do Firebase). Ele não fica no GitHub: peça para a equipe.
 
 Se a API estiver em outra porta, mude `API_URL` em `js/api.js`.
