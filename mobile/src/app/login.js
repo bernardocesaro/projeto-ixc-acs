@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Button, Card, Paragraph, Screen, Title } from '../components/ui';
-import { colors, radius, spacing } from '../constants/theme';
+import { Button, Glow, Logo, Notice, Paragraph, Screen, Title } from '../components/ui';
+import { colors, fonts, spacing } from '../constants/theme';
 import { useSession } from '../contexts/SessionContext';
 import { isDemoMode, loginClient } from '../services/api';
 import { getDeviceInfo } from '../services/device';
@@ -14,6 +14,7 @@ export default function LoginScreen() {
   const [wifiPassword, setWifiPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [focusedField, setFocusedField] = useState(null);
 
   const canSubmit = wifiUsername.trim().length > 0 && wifiPassword.length > 0;
 
@@ -37,61 +38,71 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <Screen edges={['top', 'bottom']}>
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Screen
+        contentStyle={styles.content}
+        glows={<Glow color={colors.pinkGlow} size={300} style={{ top: -80, right: -100 }} />}
+      >
+        <Logo />
+
         <View style={styles.header}>
-          <Text style={styles.logo}>IXC ACS</Text>
-          <Title>Entrar</Title>
-          <Paragraph muted>
-            Use o mesmo usuário e senha do Wi-Fi do seu roteador. Eles costumam estar na etiqueta
-            do aparelho ou no contrato com o provedor.
-          </Paragraph>
+          <Title>Bem-vindo!</Title>
+          <Paragraph muted>Use o usuário e a senha do Wi-Fi do seu roteador para acessar.</Paragraph>
         </View>
 
-        <Card>
-          <Text style={styles.label}>Usuário do Wi-Fi</Text>
-          <TextInput
-            style={styles.input}
-            value={wifiUsername}
-            onChangeText={setWifiUsername}
-            placeholder="Ex.: joao.silva"
-            autoCapitalize="none"
-            autoCorrect={false}
-            textContentType="username"
-            returnKeyType="next"
-          />
+        <View style={styles.form}>
+          <View>
+            <Text style={styles.label}>Usuário</Text>
+            <TextInput
+              style={[styles.input, focusedField === 'user' && styles.inputFocused]}
+              value={wifiUsername}
+              onChangeText={setWifiUsername}
+              onFocus={() => setFocusedField('user')}
+              onBlur={() => setFocusedField(null)}
+              placeholder="Ex.: joao.silva"
+              placeholderTextColor={colors.dim}
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType="username"
+              returnKeyType="next"
+              keyboardAppearance="dark"
+            />
+          </View>
 
-          <Text style={styles.label}>Senha do Wi-Fi</Text>
-          <TextInput
-            style={styles.input}
-            value={wifiPassword}
-            onChangeText={setWifiPassword}
-            placeholder="Digite a senha"
-            secureTextEntry
-            autoCapitalize="none"
-            textContentType="password"
-            returnKeyType="done"
-            onSubmitEditing={canSubmit ? handleLogin : undefined}
-          />
+          <View>
+            <Text style={styles.label}>Senha</Text>
+            <TextInput
+              style={[styles.input, focusedField === 'pass' && styles.inputFocused]}
+              value={wifiPassword}
+              onChangeText={setWifiPassword}
+              onFocus={() => setFocusedField('pass')}
+              onBlur={() => setFocusedField(null)}
+              placeholder="••••••••"
+              placeholderTextColor={colors.dim}
+              secureTextEntry
+              autoCapitalize="none"
+              textContentType="password"
+              returnKeyType="done"
+              keyboardAppearance="dark"
+              onSubmitEditing={canSubmit ? handleLogin : undefined}
+            />
+          </View>
 
           {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
-        </Card>
+        </View>
 
-        <Button
-          title="Entrar"
-          onPress={handleLogin}
-          disabled={!canSubmit}
-          loading={isSubmitting}
-        />
+        <Button title="Entrar" onPress={handleLogin} disabled={!canSubmit} loading={isSubmitting} />
+
+        <Notice icon="smartphone">
+          O seu aparelho será identificado automaticamente para que o provedor saiba de onde veio o
+          teste.
+        </Notice>
 
         {isDemoMode ? (
-          <Paragraph muted>
+          <Notice icon="info" color={colors.warn}>
             Modo demonstração: sem servidor configurado. Qualquer usuário com senha de 4 ou mais
             caracteres entra.
-          </Paragraph>
+          </Notice>
         ) : null}
       </Screen>
     </KeyboardAvoidingView>
@@ -101,35 +112,42 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    gap: 24,
   },
   header: {
-    gap: spacing.sm,
-    marginTop: spacing.xl,
+    gap: 6,
   },
-  logo: {
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 2,
-    color: colors.primary,
+  form: {
+    gap: 14,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text,
+    color: colors.muted,
+    fontSize: 12,
+    fontFamily: fonts.medium,
+    marginBottom: 6,
   },
   input: {
     minHeight: 48,
+    backgroundColor: colors.s2,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    fontSize: 16,
+    borderRadius: 12,
+    paddingHorizontal: 14,
     color: colors.text,
-    backgroundColor: colors.background,
-    marginBottom: spacing.sm,
+    fontSize: 14,
+    fontFamily: fonts.regular,
+  },
+  inputFocused: {
+    borderColor: colors.pink,
   },
   error: {
-    color: colors.danger,
-    fontSize: 14,
+    color: colors.err,
+    fontSize: 13,
+    fontFamily: fonts.medium,
   },
 });

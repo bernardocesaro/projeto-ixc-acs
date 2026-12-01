@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
@@ -28,8 +28,17 @@
         {
           "locationWhenInUsePermission": "O IXC ACS usa a sua localização apenas para identificar a rede Wi-Fi em que você está conectado durante o teste."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#080B18",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
       ]
     ],
-    "scheme": "ixcacs"
+    "scheme": "ixcacs",
+    "backgroundColor": "#080B18"
   }
 }

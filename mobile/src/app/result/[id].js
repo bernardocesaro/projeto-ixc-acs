@@ -1,24 +1,44 @@
+import { Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, MetricRow, Paragraph, Screen, StatusBadge } from '../../components/ui';
-import { colors } from '../../constants/theme';
+import {
+  Button,
+  Header,
+  IconCircle,
+  MetricTile,
+  Notice,
+  Paragraph,
+  Screen,
+  StatusBadge,
+} from '../../components/ui';
+import { colors, fonts, radius, spacing, statusStyles } from '../../constants/theme';
+import { rateMetric } from '../../services/networkTest';
 import { getTestById } from '../../services/storage';
-
-// Formata um valor numérico ou mostra "Indisponível" quando o aparelho não informa
-function formatValue(value, unit) {
-  if (value == null) return 'Indisponível';
-  return `${value} ${unit}`;
-}
+import { formatRelativeDateTime, formatValue } from '../../utils/format';
 
 // Mensagem simples (não técnica) para cada resultado
 const SUMMARY = {
-  SUCESSO: 'Sua internet está funcionando bem.',
-  ALERTA: 'Sua internet está funcionando, mas com alguma instabilidade.',
-  FALHA: 'Sua internet está com problemas. O seu provedor já recebeu este resultado.',
-  ERRO: 'Não conseguimos medir a sua internet. Verifique se ela está funcionando e tente de novo.',
+  SUCESSO: { title: 'Tudo certo!', text: 'Sua internet está funcionando bem. Nenhuma ação é necessária no momento.' },
+  ALERTA: { title: 'Atenção', text: 'Sua internet está funcionando, mas com alguma instabilidade.' },
+  FALHA: { title: 'Conexão com problemas', text: 'Sua internet está com problemas. O seu provedor já recebeu este resultado.' },
+  ERRO: { title: 'Não foi possível medir', text: 'Verifique se a sua internet está funcionando e tente de novo.' },
 };
+
+// Legenda e cor de cada métrica conforme a classificação (0 bom, 1 atenção, 2 crítico)
+const RATING = [
+  { caption: 'Bom', color: colors.ok },
+  { caption: 'Atenção', color: colors.warn },
+  { caption: 'Crítico', color: colors.err },
+];
+
+function metricCaption(metric, value) {
+  const rating = rateMetric(metric, value);
+  if (rating == null) return { caption: 'Indisponível', color: colors.dim };
+  return RATING[rating];
+}
 
 // Mostra o resultado de um teste. Somente leitura: o resultado não pode ser alterado.
 export default function ResultScreen() {
@@ -34,55 +54,141 @@ export default function ResultScreen() {
   }, [id]);
 
   if (test === undefined) {
-    return <ActivityIndicator style={styles.loading} size="large" color={colors.primary} />;
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={colors.pink} />
+      </View>
+    );
   }
 
   if (test === null) {
     return (
       <Screen>
-        <Paragraph>Teste não encontrado.</Paragraph>
+        <Header title="Resultado" onBack={() => router.back()} />
+        <Paragraph muted>Teste não encontrado.</Paragraph>
       </Screen>
     );
   }
 
+  const style = statusStyles[test.status] ?? statusStyles.ERRO;
+  const summary = SUMMARY[test.status] ?? SUMMARY.ERRO;
+
+  const metrics = [
+    { label: 'Sinal Wi-Fi', value: formatValue(test.signalStrengthDbm, 'dBm'), ...metricCaption('signalStrengthDbm', test.signalStrengthDbm) },
+    {
+      label: 'Frequência',
+      value: formatValue(test.frequencyGhz, 'GHz'),
+      caption: test.frequencyGhz == null ? 'Indisponível' : test.frequencyGhz >= 5 ? 'Banda rápida' : 'Banda de alcance',
+      color: test.frequencyGhz == null ? colors.dim : colors.muted,
+    },
+    { label: 'Latência (ping)', value: formatValue(test.pingLatencyMs, 'ms'), ...metricCaption('pingLatencyMs', test.pingLatencyMs) },
+    { label: 'Jitter', value: formatValue(test.jitterMs, 'ms'), ...metricCaption('jitterMs', test.jitterMs) },
+    { label: 'Perda de pacotes', value: formatValue(test.packetLossPercent, '%'), ...metricCaption('packetLossPercent', test.packetLossPercent) },
+    { label: 'Rede (SSID)', value: test.ssid ?? '—', caption: test.ssid ? 'Wi-Fi' : 'Indisponível', color: test.ssid ? colors.muted : colors.dim },
+  ];
+
   return (
     <Screen>
-      <Card>
-        <StatusBadge status={test.status} />
-        <Text style={styles.summary}>{SUMMARY[test.status]}</Text>
-        <Paragraph muted>
-          {new Date(test.startedAt).toLocaleString('pt-BR')}
+      <Header title="Resultado" onBack={() => router.dismissTo('/')} />
+
+      <View style={styles.hero}>
+        <IconCircle icon={style.icon} color={style.color} background={style.dim} size={64} bordered />
+        <StatusBadge status={test.status} large />
+        <Text style={styles.title}>Resultado do Teste</Text>
+        <Paragraph muted small style={styles.center}>
+          {formatRelativeDateTime(test.startedAt)}
+          {test.deviceModel ? ` · ${test.deviceModel}` : ''}
           {test.origin === 'REMOTO' ? ' · pedido pelo provedor' : ''}
         </Paragraph>
-      </Card>
+      </View>
 
-      <Card>
-        <MetricRow label="Rede Wi-Fi" value={test.ssid ?? 'Indisponível'} />
-        <MetricRow label="Força do sinal" hint="quanto mais perto de 0, melhor" value={formatValue(test.signalStrengthDbm, 'dBm')} />
-        <MetricRow label="Frequência" value={formatValue(test.frequencyGhz, 'GHz')} />
-        <MetricRow label="Tempo de resposta (ping)" hint="quanto menor, melhor" value={formatValue(test.pingLatencyMs, 'ms')} />
-        <MetricRow label="Variação (jitter)" hint="quanto menor, melhor" value={formatValue(test.jitterMs, 'ms')} />
-        <MetricRow label="Perda de dados" hint="o ideal é 0%" value={formatValue(test.packetLossPercent, '%')} />
-      </Card>
+      <View style={styles.grid}>
+        {metrics.map((metric) => (
+          <MetricTile
+            key={metric.label}
+            label={metric.label}
+            value={metric.value}
+            caption={metric.caption}
+            captionColor={metric.color}
+          />
+        ))}
+      </View>
 
-      <Paragraph muted>
+      <LinearGradient
+        colors={[style.dim, 'rgba(0,0,0,0)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.summary, { borderColor: style.border }]}
+      >
+        <Feather name={style.icon} size={20} color={style.color} style={styles.summaryIcon} />
+        <View style={styles.flex}>
+          <Text style={[styles.summaryTitle, { color: style.color }]}>{summary.title}</Text>
+          <Paragraph muted small>
+            {summary.text}
+          </Paragraph>
+        </View>
+      </LinearGradient>
+
+      <Notice icon={test.synced ? 'check' : 'upload-cloud'} color={test.synced ? colors.muted : colors.warn}>
         {test.synced
-          ? 'Resultado enviado ao seu provedor.'
-          : 'Resultado salvo no aparelho, mas ainda não foi enviado ao provedor.'}
-      </Paragraph>
+          ? 'Resultado enviado ao seu provedor · Dados imutáveis após o envio'
+          : 'Resultado salvo no aparelho, mas ainda não foi enviado ao provedor'}
+      </Notice>
 
-      <Button title="Voltar ao início" onPress={() => router.dismissTo('/')} />
+      <View style={styles.actions}>
+        <Button title="Ver histórico" variant="secondary" onPress={() => router.push('/history')} style={styles.flex} />
+        <Button title="Início" onPress={() => router.dismissTo('/')} style={styles.flex} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  loading: {
+  flex: {
     flex: 1,
   },
-  summary: {
-    fontSize: 18,
-    fontWeight: '600',
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: spacing.sm,
+  },
+  title: {
     color: colors.text,
+    fontSize: 20,
+    fontFamily: fonts.extrabold,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  summary: {
+    flexDirection: 'row',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 14,
+  },
+  summaryIcon: {
+    marginTop: 2,
+  },
+  summaryTitle: {
+    fontSize: 13,
+    fontFamily: fonts.bold,
+    marginBottom: 4,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
   },
 });

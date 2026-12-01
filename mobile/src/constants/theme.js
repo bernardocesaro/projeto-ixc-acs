@@ -1,16 +1,50 @@
-// Cores e espaçamentos usados em todas as telas do app
+// Tema visual do app: mesmas cores do protótipo do Figma e do dashboard web
+// (frontend-web/css/style.css), para que app e web pareçam o mesmo produto.
 export const colors = {
-  primary: '#0B5FFF',
-  primaryDark: '#0847C2',
-  background: '#F4F6FA',
-  surface: '#FFFFFF',
-  text: '#1B1F24',
-  textMuted: '#5B6573',
-  border: '#DDE2EA',
-  success: '#1E8E3E',
-  warning: '#B26A00',
-  danger: '#C5221F',
-  neutral: '#6B7280',
+  background: '#080B18',
+  surface: '#0D1120',
+  s2: '#131826',
+  s3: '#1B2240',
+
+  pink: '#E91E8C',
+  pinkDim: 'rgba(233,30,140,0.18)',
+  pinkGlow: 'rgba(233,30,140,0.30)',
+  purple: '#7B3FCE',
+  purpleDim: 'rgba(123,63,206,0.18)',
+  purpleGlow: 'rgba(123,63,206,0.30)',
+
+  text: '#FFFFFF',
+  muted: '#8B9CC8',
+  dim: '#3D4F72',
+  border: 'rgba(255,255,255,0.07)',
+  borderLight: 'rgba(255,255,255,0.12)',
+
+  ok: '#00D68F',
+  okDim: 'rgba(0,214,143,0.14)',
+  okBorder: 'rgba(0,214,143,0.25)',
+  warn: '#FFB020',
+  warnDim: 'rgba(255,176,32,0.14)',
+  warnBorder: 'rgba(255,176,32,0.25)',
+  err: '#FF4D4D',
+  errDim: 'rgba(255,77,77,0.14)',
+  errBorder: 'rgba(255,77,77,0.25)',
+};
+
+// Degradê do botão principal (rosa -> roxo, 135 graus)
+export const gradients = {
+  primary: [colors.pink, colors.purple],
+  remote: [colors.purple, colors.pink],
+  card: [colors.s2, colors.s3],
+};
+
+// Fonte Inter: no React Native cada peso é uma fonte separada
+export const fonts = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  extrabold: 'Inter_800ExtraBold',
+  black: 'Inter_900Black',
 };
 
 export const spacing = {
@@ -22,15 +56,16 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  pill: 999,
 };
 
-// Cor e rótulo de cada status de teste (mesmos valores do enum TestStatus no banco)
+// Status do teste (enum TestStatus do banco) com os mesmos rótulos da grid do web
 export const statusStyles = {
-  SUCESSO: { color: colors.success, label: 'Conexão boa' },
-  ALERTA: { color: colors.warning, label: 'Conexão instável' },
-  FALHA: { color: colors.danger, label: 'Conexão ruim' },
-  ERRO: { color: colors.neutral, label: 'Teste não concluído' },
+  SUCESSO: { label: 'Estável', color: colors.ok, dim: colors.okDim, border: colors.okBorder, icon: 'check-circle' },
+  ALERTA: { label: 'Atenção', color: colors.warn, dim: colors.warnDim, border: colors.warnBorder, icon: 'alert-triangle' },
+  FALHA: { label: 'Crítico', color: colors.err, dim: colors.errDim, border: colors.errBorder, icon: 'alert-triangle' },
+  ERRO: { label: 'Não concluído', color: colors.muted, dim: colors.s3, border: colors.border, icon: 'x-circle' },
 };

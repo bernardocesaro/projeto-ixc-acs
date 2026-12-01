@@ -129,6 +129,13 @@ function rate(value, limits, lowerIsWorse = false) {
   return 0;
 }
 
+// Classifica uma métrica pelo nome (usado para colorir os valores na tela).
+// Retorna null quando o valor não foi medido.
+export function rateMetric(metric, value) {
+  if (value == null || !thresholds[metric]) return null;
+  return rate(value, thresholds[metric], metric === 'signalStrengthDbm');
+}
+
 // Define o status final do teste (mesmos valores do enum TestStatus do banco)
 export function classifyResult(result) {
   if (result.pingLatencyMs == null) return 'ERRO';
