@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "IXC ACS",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
@@ -19,6 +19,26 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O IXC ACS usa a sua localização apenas para identificar a rede Wi-Fi em que você está conectado durante o teste."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#080B18",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "scheme": "ixcacs",
+    "backgroundColor": "#080B18"
   }
 }
