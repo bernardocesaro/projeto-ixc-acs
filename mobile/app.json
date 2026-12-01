@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "IXC ACS",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,7 +21,15 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-status-bar"
-    ]
+      "expo-status-bar",
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O IXC ACS usa a sua localização apenas para identificar a rede Wi-Fi em que você está conectado durante o teste."
+        }
+      ]
+    ],
+    "scheme": "ixcacs"
   }
 }
