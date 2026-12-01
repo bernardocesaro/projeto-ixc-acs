@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Dashboard - IXC ACS</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="../css/style.css">
+        <!-- Chart.js: biblioteca dos gráficos -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    </head>
+    <body>
+        <div class="app-layout">
+            <aside id="sidebar" class="sidebar"></aside>
+
+            <div class="app-main">
+                <header id="topbar" class="topbar"></header>
+
+                <main class="app-content">
+                    <!-- Mensagem de erro (ex.: backend fora do ar) -->
+                    <div id="errorBox" class="alert alert-danger d-none"></div>
+
+                    <!-- Indicadores (KPIs) -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-6 col-xl-3">
+                            <div class="panel kpi-card">
+                                <div class="kpi-icon kpi-pink"><i class="bi bi-activity"></i></div>
+                                <p class="kpi-label">Testes Hoje</p>
+                                <p class="kpi-value" id="kpiToday">—</p>
+                                <p class="kpi-sub" id="kpiTodaySub"></p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                            <div class="panel kpi-card">
+                                <div class="kpi-icon kpi-purple"><i class="bi bi-people"></i></div>
+                                <p class="kpi-label">Clientes Testados</p>
+                                <p class="kpi-value" id="kpiClients">—</p>
+                                <p class="kpi-sub" id="kpiClientsSub"></p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                            <div class="panel kpi-card">
+                                <div class="kpi-icon kpi-ok"><i class="bi bi-lightning-charge"></i></div>
+                                <p class="kpi-label">Ping Médio</p>
+                                <p class="kpi-value" id="kpiPing">—</p>
+                                <p class="kpi-sub">últimas 24 horas</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                            <div class="panel kpi-card">
+                                <div class="kpi-icon kpi-warn"><i class="bi bi-check2-circle"></i></div>
+                                <p class="kpi-label">Taxa de Sucesso</p>
+                                <p class="kpi-value" id="kpiSuccess">—</p>
+                                <p class="kpi-sub">testes sem anomalia</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficos -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-lg-8">
+                            <div class="panel p-3 h-100">
+                                <h3 class="panel-title">Latência Média (ms)</h3>
+                                <p class="panel-subtitle">Últimas 24 horas, por hora</p>
+                                <div class="chart-box"><canvas id="latencyChart"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="panel p-3 h-100">
+                                <h3 class="panel-title">Testes por Hora</h3>
+                                <p class="panel-subtitle">Hoje</p>
+                                <div class="chart-box"><canvas id="testsPerHourChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Testes recentes -->
+                        <div class="col-lg-8">
+                            <div class="panel p-3 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h3 class="panel-title mb-0">Testes Recentes</h3>
+                                    <a href="testes.html" class="link-ixc">Ver grid completa →</a>
+                                </div>
+                                <div id="recentTests" class="d-flex flex-column gap-2"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 d-flex flex-column gap-3">
+                            <!-- Gráfico de rosca com os status -->
+                            <div class="panel p-3">
+                                <h3 class="panel-title mb-3">Status dos Testes</h3>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="status-chart-box"><canvas id="statusChart"></canvas></div>
+                                    <div id="statusLegend" class="flex-grow-1"></div>
+                                </div>
+                            </div>
+
+                            <!-- Alertas: testes com ping ou perda críticos nas últimas 24h -->
+                            <div class="alerts-box flex-grow-1">
+                                <p class="alerts-title"><i class="bi bi-exclamation-triangle"></i> Alertas Ativos</p>
+                                <div id="alertsList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <script type="module" src="../js/dashboard.js"></script>
+    </body>
+</html>

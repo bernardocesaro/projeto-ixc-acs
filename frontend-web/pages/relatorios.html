@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Relatórios - IXC ACS</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="../css/style.css">
+    </head>
+    <body>
+        <div class="app-layout">
+            <aside id="sidebar" class="sidebar"></aside>
+
+            <div class="app-main">
+                <header id="topbar" class="topbar"></header>
+
+                <main class="app-content">
+                    <div class="row g-3">
+                        <!-- Filtros do relatório -->
+                        <div class="col-lg-4 col-xl-3 no-print">
+                            <form id="reportForm" class="panel p-3">
+                                <h3 class="panel-title mb-3">Configurar Relatório</h3>
+
+                                <div class="mb-3">
+                                    <label for="startDate" class="filter-label">DATA INICIAL</label>
+                                    <input type="date" id="startDate" class="form-control form-control-ixc">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="endDate" class="filter-label">DATA FINAL</label>
+                                    <input type="date" id="endDate" class="form-control form-control-ixc">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="clientSelect" class="filter-label">CLIENTE</label>
+                                    <select id="clientSelect" class="form-select form-control-ixc">
+                                        <option value="">Todos os clientes</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="statusSelect" class="filter-label">STATUS</label>
+                                    <select id="statusSelect" class="form-select form-control-ixc">
+                                        <option value="">Todos os status</option>
+                                        <option value="SUCESSO">Estável</option>
+                                        <option value="ALERTA">Atenção</option>
+                                        <option value="FALHA">Crítico</option>
+                                        <option value="ERRO">Erro</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="originSelect" class="filter-label">TIPO DE TESTE</label>
+                                    <select id="originSelect" class="form-select form-control-ixc">
+                                        <option value="">Manual e Remoto</option>
+                                        <option value="MANUAL">Manual</option>
+                                        <option value="REMOTO">Remoto</option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" class="btn btn-ixc w-100 mb-2">Gerar Relatório</button>
+
+                                <div class="d-flex gap-2">
+                                    <button type="button" id="pdfButton" class="btn btn-outline-secondary btn-sm flex-grow-1" disabled>
+                                        <i class="bi bi-printer"></i> PDF
+                                    </button>
+                                    <button type="button" id="csvButton" class="btn btn-outline-secondary btn-sm flex-grow-1" disabled>
+                                        <i class="bi bi-download"></i> CSV
+                                    </button>
+                                </div>
+                                <p class="text-muted-ixc mt-2 mb-0" style="font-size: 11px;">
+                                    PDF: abre a impressão do navegador (escolha "Salvar como PDF").
+                                    O CSV abre no Excel.
+                                </p>
+                            </form>
+                        </div>
+
+                        <!-- Prévia do relatório (é o que vai para o PDF) -->
+                        <div class="col-lg-8 col-xl-9">
+                            <div class="panel p-4 report-preview" id="reportPreview">
+                                <p class="text-muted-ixc mb-0">Escolha os filtros e clique em "Gerar Relatório".</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <script type="module" src="../js/relatorios.js"></script>
+    </body>
+</html>
