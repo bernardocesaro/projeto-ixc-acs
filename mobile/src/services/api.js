@@ -70,8 +70,10 @@ export async function sendTestResult(test) {
     return { ...test, synced: true };
   }
 
+  // A API devolve { id, status, createdAt }. O id do banco fica em serverId para
+  // não sobrescrever o id local, que é usado para abrir o resultado no aparelho.
   const { data } = await http.post('/testes', test);
-  return { ...test, ...data, synced: true };
+  return { ...test, serverId: data?.id ?? null, synced: true };
 }
 
 // Busca se existe um pedido de teste remoto aguardando a resposta do cliente.
