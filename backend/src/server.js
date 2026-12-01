@@ -7,6 +7,10 @@ const cors    = require("cors");
 const authRoutes = require("./routes/authRoutes");
 const testRoutes = require("./routes/testRoutes");
 
+const authorizationRoutes = require("./routes/authorizationRoutes");
+const logRoutes           = require("./routes/logRoutes");
+const clientRoutes        = require("./routes/clientRoutes");
+
 const app = express();
 
 // Permite que o dashboard web (outra origem) chame a API
@@ -21,6 +25,9 @@ app.get("/health", (req, res) => {
 
 app.use("/auth", authRoutes);
 app.use("/testes", testRoutes);
+app.use("/autorizacoes", authorizationRoutes);
+app.use("/logs", logRoutes);
+app.use("/clientes", clientRoutes);
 
 const PORT = process.env.PORT || 3000;
 

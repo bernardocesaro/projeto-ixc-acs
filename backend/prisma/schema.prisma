@@ -163,6 +163,7 @@ model Client {
   email                String?        @db.VarChar(150)
   phone                String?        @map("telefone") @db.VarChar(20)
   wifiUsername         String         @map("usuario_wifi") @db.VarChar(100)
+  wifiPasswordHash     String?        @map("senha_wifi_hash") @db.VarChar(255) // bcrypt; no futuro a validação pode ir para o IXC
   contractStatus       ContractStatus @default(ATIVO) @map("status_contrato")
   termsAccepted        Boolean        @default(false) @map("aceite_termos")
   termsAcceptedAt      DateTime?      @map("data_aceite_termos")
@@ -185,7 +186,9 @@ model Device {
   id              Int              @id @default(autoincrement()) @map("id_dispositivo")
   providerId      Int              @map("id_provedor")
   clientId        Int              @map("id_cliente")
-  macAddress      String           @map("mac_address") @db.VarChar(17) // AA:BB:CC:DD:EE:FF
+  // iOS e Android 10+ não deixam o app ler o MAC real, por isso é opcional
+  macAddress      String?          @map("mac_address") @db.VarChar(17) // AA:BB:CC:DD:EE:FF
+  installId       String?          @map("id_instalacao") @db.VarChar(64) // código gerado na instalação do app
   model           String?          @map("modelo") @db.VarChar(100) // ex: "iPhone XR"
   operatingSystem OperatingSystem? @map("sistema_operacional")
   osVersion       String?          @map("versao_so") @db.VarChar(30)
@@ -197,6 +200,7 @@ model Device {
   tests    Test[]
 
   @@unique([providerId, macAddress])
+  @@unique([providerId, installId])
   @@index([clientId])
   @@map("dispositivos")
 }

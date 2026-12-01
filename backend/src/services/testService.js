@@ -1,7 +1,8 @@
 const prisma = require("../database/prisma");
 
 // Busca os testes de um provedor, com filtros opcionais.
-// Os testes são somente leitura: este service não tem update nem delete.
+// Os testes são imutáveis: este service só tem leitura e INSERT
+// (nunca update nem delete).
 async function getAllTests(providerId, filters) {
     // Multi-tenant: sempre filtra pelo provedor do operador logado
     const where = {
@@ -54,6 +55,32 @@ async function getAllTests(providerId, filters) {
     });
 };
 
+// Grava o resultado de um teste vindo do app (só INSERT).
+// Quando o teste é remoto, liga o teste ao pedido de autorização:
+// as duas gravações acontecem juntas (transação) ou nenhuma acontece.
+async function createTest(data, authorizationId) {
+    return await prisma.$transaction(async (tx) => {
+        const test = await tx.test.create({
+            data
+        });
+
+        if (authorizationId) {
+            // O UPDATE é na tabela de autorizações, não na de testes
+            await tx.remoteTestAuthorization.update({
+                where: {
+                    id: authorizationId
+                },
+                data: {
+                    testId: test.id
+                }
+            });
+        }
+
+        return test;
+    });
+};
+
 module.exports = {
-    getAllTests
+    getAllTests,
+    createTest
 };
