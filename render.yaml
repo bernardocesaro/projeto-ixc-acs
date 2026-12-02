@@ -1,0 +1,34 @@
+# Configuração do deploy da API no Render (Blueprint).
+# O Render lê este arquivo na raiz do repositório e cria o serviço sozinho.
+# Os valores secretos (sync: false) são pedidos no painel do Render ao criar
+# o Blueprint: copie-os do backend/.env. Nunca coloque segredos aqui.
+services:
+  - type: web
+    name: ixc-acs-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: backend
+    branch: develop
+    # --include=dev garante que o Prisma CLI seja instalado (ele roda no postinstall)
+    buildCommand: npm ci --include=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_CLIENT_EXPIRES_IN
+        value: 30d
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
