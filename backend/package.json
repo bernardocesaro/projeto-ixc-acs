@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "seed": "node prisma/seed.js"
+    "seed": "node prisma/seed.js",
+    "postinstall": "prisma generate",
+    "migrate:deploy": "prisma migrate deploy"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "keywords": [],
   "author": "",
