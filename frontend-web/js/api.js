@@ -3,8 +3,8 @@
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 import { auth } from "./firebase.js";
 
-// Endereço do backend (feature/backend). Mude aqui se a PORT do .env for outra.
-export const API_URL = "http://localhost:3000";
+// Endereço da API publicada no Render. Para usar o backend local, troque por "http://localhost:3000".
+export const API_URL = "https://projeto-ixc-acs.onrender.com";
 
 // Dados do operador que o backend devolve no login (nome, nível de acesso, provedor)
 const OPERATOR_KEY = "ixc_operator";

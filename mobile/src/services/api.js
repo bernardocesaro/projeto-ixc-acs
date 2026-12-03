@@ -9,7 +9,8 @@ export const isDemoMode = !API_URL;
 
 const http = axios.create({
   baseURL: API_URL,
-  timeout: 10000,
+  // 60s: o plano grátis do Render leva até ~1 minuto para "acordar" a API
+  timeout: 60000,
 });
 
 // Coloca o token do cliente em todas as requisições depois do login
