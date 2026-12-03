@@ -9,7 +9,7 @@ import { getDeviceInfo } from '../services/device';
 
 // Login do cliente com o usuário e a senha do Wi-Fi do roteador (não é o PPPoE)
 export default function LoginScreen() {
-  const { signIn } = useSession();
+  const { signIn, sessionExpired } = useSession();
   const [wifiUsername, setWifiUsername] = useState('');
   const [wifiPassword, setWifiPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -49,6 +49,12 @@ export default function LoginScreen() {
           <Title>Bem-vindo!</Title>
           <Paragraph muted>Use o usuário e a senha do Wi-Fi do seu roteador para acessar.</Paragraph>
         </View>
+
+        {sessionExpired ? (
+          <Notice icon="clock" color={colors.warn}>
+            Sua sessão expirou. Entre novamente com o usuário e a senha do Wi-Fi.
+          </Notice>
+        ) : null}
 
         <View style={styles.form}>
           <View>

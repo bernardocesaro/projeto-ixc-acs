@@ -4,7 +4,7 @@ import * as Location from 'expo-location';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Glow, IconButton, Notice, Screen, SectionTitle } from '../components/ui';
 import { colors, fonts, gradients, radius, spacing, statusStyles } from '../constants/theme';
@@ -12,6 +12,9 @@ import { useSession } from '../contexts/SessionContext';
 import { getPendingRemoteRequest, isDemoMode } from '../services/api';
 import { getTestHistory } from '../services/storage';
 import { formatRelativeDateTime, formatTime } from '../utils/format';
+
+// Intervalo para verificar se o provedor pediu um teste remoto (10 segundos)
+const REMOTE_REQUEST_CHECK_MS = 10000;
 
 // Mensagem do cartão de status, conforme o resultado do último teste
 const LAST_TEST_MESSAGE = {
@@ -53,24 +56,37 @@ export default function HomeScreen() {
   }, [locationPermission?.status, router]);
 
   // Sempre que a tela volta a aparecer: atualiza a permissão (pode ter mudado na tela
-  // de permissões), o histórico e verifica se o provedor pediu um teste remoto
+  // de permissões), o histórico e verifica se o provedor pediu um teste remoto.
+  // Enquanto a tela estiver aberta, verifica de novo a cada 10 segundos, para o
+  // pedido feito no dashboard web aparecer no celular sem precisar sair e voltar.
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
       refreshLocationPermission();
-      async function loadData() {
-        const history = await getTestHistory();
-        if (isActive) setRecentTests(history.slice(0, 3));
+
+      async function checkRemoteRequest() {
+        // Com o app em segundo plano não faz a consulta (economiza bateria e dados)
+        if (AppState.currentState !== 'active') return;
         try {
           const pending = await getPendingRemoteRequest();
-          if (isActive) setRemoteRequest(pending);
+          if (isActive) setRemoteRequest(pending || null);
         } catch (error) {
           console.warn('Erro ao buscar pedido de teste remoto', error);
         }
       }
+
+      async function loadData() {
+        const history = await getTestHistory();
+        if (isActive) setRecentTests(history.slice(0, 3));
+        await checkRemoteRequest();
+      }
+
       loadData();
+      const intervalId = setInterval(checkRemoteRequest, REMOTE_REQUEST_CHECK_MS);
+
       return () => {
         isActive = false;
+        clearInterval(intervalId);
       };
     }, [refreshLocationPermission]),
   );

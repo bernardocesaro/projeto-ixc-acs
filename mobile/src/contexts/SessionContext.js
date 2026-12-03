@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { setAuthToken } from '../services/api';
+import { setAuthToken, setUnauthorizedHandler } from '../services/api';
 import {
   clearSession,
   getSession,
@@ -17,6 +17,7 @@ export function SessionProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
   const [termsAcceptedAt, setTermsAcceptedAt] = useState(null);
   const [session, setSession] = useState(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   // Ao abrir o app, recupera o que já estava salvo no aparelho
   useEffect(() => {
@@ -42,6 +43,7 @@ export function SessionProvider({ children }) {
   const signIn = useCallback(async (newSession) => {
     await saveSession(newSession);
     setAuthToken(newSession.token);
+    setSessionExpired(false);
     setSession(newSession);
   }, []);
 
@@ -51,9 +53,18 @@ export function SessionProvider({ children }) {
     setSession(null);
   }, []);
 
+  // Quando a API recusa o token (sessão expirada), desloga e avisa na tela de login
+  useEffect(() => {
+    setUnauthorizedHandler(async () => {
+      setSessionExpired(true);
+      await signOut();
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [signOut]);
+
   const value = useMemo(
-    () => ({ isLoading, termsAcceptedAt, session, acceptTerms, signIn, signOut }),
-    [isLoading, termsAcceptedAt, session, acceptTerms, signIn, signOut],
+    () => ({ isLoading, termsAcceptedAt, session, sessionExpired, acceptTerms, signIn, signOut }),
+    [isLoading, termsAcceptedAt, session, sessionExpired, acceptTerms, signIn, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

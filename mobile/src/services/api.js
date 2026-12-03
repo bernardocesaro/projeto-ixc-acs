@@ -22,6 +22,27 @@ export function setAuthToken(token) {
   }
 }
 
+// Função chamada quando a API recusa o token do cliente (sessão expirada ou inválida).
+// Quem registra é o SessionContext, que desloga o cliente e volta para o login.
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+// Toda resposta 401 de uma rota protegida significa que o token não vale mais.
+// O login (/auth/client) fica de fora: lá o 401 é só "senha errada".
+http.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const isLoginRequest = error.config?.url?.includes('/auth/client');
+    if (error.response?.status === 401 && !isLoginRequest && unauthorizedHandler) {
+      await unauthorizedHandler();
+    }
+    return Promise.reject(error);
+  },
+);
+
 // Espera alguns milissegundos (usado só para simular a rede no modo demonstração)
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
