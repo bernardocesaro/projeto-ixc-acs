@@ -1,5 +1,5 @@
 // Seed de desenvolvimento: cria um provedor e um operador ADMIN de teste
-// e um cliente de teste para conseguirmos testar os logins (web e app).
+// e dois clientes de teste para conseguirmos testar os logins (web e app).
 // O usuário do operador é criado no Firebase Auth (é lá que fica a senha)
 // e o operador no nosso banco é ligado a ele pelo firebase_uid.
 // Pode rodar mais de uma vez: reaproveita o usuário do Firebase e o
@@ -60,36 +60,59 @@ async function main() {
         }
     });
 
-    // Cliente de teste para o login do app mobile (usuário e senha do Wi-Fi).
+    // Clientes de teste para o login do app mobile (usuário e senha do Wi-Fi).
+    // São dois para conseguirmos testar em mais de um celular ao mesmo tempo.
     // Guardamos só o hash da senha, nunca a senha pura.
-    const wifiUsername     = process.env.SEED_CLIENT_WIFI_USER     || "cliente.teste";
-    const wifiPassword     = process.env.SEED_CLIENT_WIFI_PASSWORD || "wifi1234";
-    const wifiPasswordHash = await bcrypt.hash(wifiPassword, 10);
-
-    const client = await prisma.client.upsert({
-        where: {
-            providerId_wifiUsername: {
-                providerId: provider.id,
-                wifiUsername
-            }
+    const testClients = [
+        {
+            name:         "Cliente Teste",
+            email:        "cliente.teste@provedorteste.com",
+            wifiUsername: process.env.SEED_CLIENT_WIFI_USER     || "cliente.teste",
+            wifiPassword: process.env.SEED_CLIENT_WIFI_PASSWORD || "wifi1234"
         },
-        update: {
-            wifiPasswordHash
-        },
-        create: {
-            providerId:    provider.id,
-            name:          "Cliente Teste",
-            email:         "cliente.teste@provedorteste.com",
-            wifiUsername,
-            wifiPasswordHash,
-            termsAccepted: true,
-            termsAcceptedAt: new Date()
+        {
+            name:         "Cliente Teste 2",
+            email:        "cliente.teste2@provedorteste.com",
+            wifiUsername: "cliente.teste2",
+            wifiPassword: "wifi5678"
         }
-    });
+    ];
+
+    const clients = [];
+
+    for (const testClient of testClients) {
+        const wifiPasswordHash = await bcrypt.hash(testClient.wifiPassword, 10);
+
+        const client = await prisma.client.upsert({
+            where: {
+                providerId_wifiUsername: {
+                    providerId:   provider.id,
+                    wifiUsername: testClient.wifiUsername
+                }
+            },
+            update: {
+                wifiPasswordHash
+            },
+            create: {
+                providerId:      provider.id,
+                name:            testClient.name,
+                email:           testClient.email,
+                wifiUsername:    testClient.wifiUsername,
+                wifiPasswordHash,
+                termsAccepted:   true,
+                termsAcceptedAt: new Date()
+            }
+        });
+
+        clients.push({ client, wifiPassword: testClient.wifiPassword });
+    }
 
     console.log(`Provedor: ${provider.name} (id ${provider.id})`);
     console.log(`Operador: login "${operator.login}" (id ${operator.id}, firebase_uid ${operator.firebaseUid})`);
-    console.log(`Cliente:  usuário Wi-Fi "${client.wifiUsername}" / senha "${wifiPassword}" (id ${client.id})`);
+
+    for (const { client, wifiPassword } of clients) {
+        console.log(`Cliente:  usuário Wi-Fi "${client.wifiUsername}" / senha "${wifiPassword}" (id ${client.id})`);
+    }
 }
 
 main()
