@@ -9,7 +9,7 @@ services:
     plan: free
     region: virginia
     rootDir: backend
-    branch: develop
+    branch: homolog
     # --include=dev garante que o Prisma CLI seja instalado (ele roda no postinstall)
     buildCommand: npm ci --include=dev
     startCommand: npm start
