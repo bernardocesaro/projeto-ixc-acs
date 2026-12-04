@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Teste Remoto - IXC ACS</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="../css/style.css">
+    </head>
+    <body>
+        <div class="app-layout">
+            <aside id="sidebar" class="sidebar"></aside>
+
+            <div class="app-main">
+                <header id="topbar" class="topbar"></header>
+
+                <main class="app-content">
+                    <div class="row g-3">
+                        <!-- Lista de clientes -->
+                        <div class="col-lg-7">
+                            <div class="panel p-3">
+                                <h3 class="panel-title mb-3">Selecionar Cliente</h3>
+                                <input type="text" id="clientSearch" class="form-control form-control-ixc mb-3" placeholder="Buscar cliente pelo nome...">
+                                <div id="clientList" class="d-flex flex-column gap-2">
+                                    <p class="text-muted-ixc small mb-0">Carregando clientes...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5 d-flex flex-column gap-3">
+                            <!-- Painel de solicitação -->
+                            <div class="panel p-3">
+                                <h3 class="panel-title mb-3">Solicitar Teste Remoto</h3>
+                                <div id="requestPanel">
+                                    <div class="text-center text-muted-ixc py-4">
+                                        <i class="bi bi-broadcast fs-3 d-block mb-2"></i>
+                                        <p class="small mb-0">Selecione um cliente à esquerda</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Histórico de pedidos -->
+                            <div class="panel p-3">
+                                <h3 class="panel-title mb-3">Histórico de Remotos</h3>
+                                <div id="historyList">
+                                    <p class="text-muted-ixc small mb-0">Carregando...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <script type="module" src="../js/remoto.js"></script>
+    </body>
+</html>

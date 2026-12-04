@@ -1,13 +1,44 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend-web</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Login - IXC ACS</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+    <body class="login-page">
+        <!-- Card central de login, igual ao protótipo do Figma -->
+        <div class="card login-card">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="brand mb-3">
+                        <span class="brand-ixc">IXC</span>
+                        <span class="brand-divider"></span>
+                        <span class="brand-acs">ACS</span>
+                    </div>
+                    <h1 class="h4 fw-bold mb-1">Painel do Operador</h1>
+                    <p class="text-muted-ixc small mb-0">Acesso restrito a operadores autorizados</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="emailInput" class="form-label">E-MAIL</label>
+                        <input type="email" class="form-control" id="emailInput" placeholder="operador@provedor.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="passwordInput" class="form-label">SENHA</label>
+                        <input type="password" class="form-control" id="passwordInput" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-ixc w-100" id="loginButton">Acessar Painel</button>
+
+                    <!-- Mensagens de erro ou de carregamento aparecem aqui -->
+                    <p id="feedback" class="small text-center mt-3 mb-0"></p>
+                </form>
+            </div>
+        </div>
+
+        <script type="module" src="js/login.js"></script>
+    </body>
 </html>
